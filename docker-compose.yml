@@ -308,6 +308,26 @@ services:
       airflow-init:
         condition: service_completed_successfully
 
+  ingestion:
+    build:
+      context: .
+      dockerfile: ingestion/Dockerfile
+
+    environment:
+      WAREHOUSE_HOST: warehouse
+      WAREHOUSE_PORT: 5432
+      WAREHOUSE_DB: utility_dw
+      WAREHOUSE_USER: ${WAREHOUSE_USER}
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD}
+      EIA_API_KEY: ${EIA_API_KEY}
+
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+    profiles:
+     - ingestion  
+
 volumes:
   postgres-db-volume:
   warehouse_data:
